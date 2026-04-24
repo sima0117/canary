@@ -4,17 +4,9 @@ import { FiFilter, FiX } from "react-icons/fi";
 import { useState } from "react";
 
 export type Filter = {
-  category: string;
+  law: string;
   prefecture: string;
 };
-
-export const CATEGORIES = [
-  "労働問題",
-  "消費者トラブル",
-  "食品衛生",
-  "建設業法違反",
-  "環境規制違反",
-] as const;
 
 export const PREFECTURES = [
   "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
@@ -31,13 +23,14 @@ type Props = {
   filter: Filter;
   onChange: (f: Filter) => void;
   matchCount: number;
+  laws: string[];
 };
 
-export default function FilterPanel({ filter, onChange, matchCount }: Props) {
+export default function FilterPanel({ filter, onChange, matchCount, laws }: Props) {
   const [open, setOpen] = useState(true);
 
-  const reset = () => onChange({ category: "", prefecture: "" });
-  const active = filter.category || filter.prefecture;
+  const reset = () => onChange({ law: "", prefecture: "" });
+  const active = filter.law || filter.prefecture;
 
   if (!open) {
     return (
@@ -71,16 +64,17 @@ export default function FilterPanel({ filter, onChange, matchCount }: Props) {
 
       <label className="mb-3 block">
         <span className="mb-1 block text-xs font-medium text-gray-600">
-          カテゴリ
+          違反した法律
         </span>
         <select
-          value={filter.category}
-          onChange={(e) => onChange({ ...filter, category: e.target.value })}
-          className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400"
+          value={filter.law}
+          onChange={(e) => onChange({ ...filter, law: e.target.value })}
+          disabled={laws.length === 0}
+          className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option value="">すべて</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
+          {laws.map((law) => (
+            <option key={law} value={law}>{law}</option>
           ))}
         </select>
       </label>

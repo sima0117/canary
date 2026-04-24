@@ -1,16 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FilterPanel, { type Filter } from "@/components/FilterPanel";
-import { filterIncidents } from "@/lib/mockData";
+import { filterIncidents, listLaws } from "@/lib/incidents";
 import { getIncidents } from "@/lib/firestore";
 import type { Incident } from "@/types";
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false });
 
 export default function Home() {
-  const [filter, setFilter] = useState<Filter>({ category: "", prefecture: "" });
+  const [filter, setFilter] = useState<Filter>({ law: "", prefecture: "" });
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +36,11 @@ export default function Home() {
     };
   }, []);
 
-  const filtered = filterIncidents(filter, incidents);
+  const laws = useMemo(() => listLaws(incidents), [incidents]);
+  const filtered = useMemo(
+    () => filterIncidents(filter, incidents),
+    [filter, incidents],
+  );
 
   return (
     <>
@@ -45,6 +49,7 @@ export default function Home() {
         filter={filter}
         onChange={setFilter}
         matchCount={filtered.length}
+        laws={laws}
       />
 
       {loading && (

@@ -1,75 +1,104 @@
 "use client";
 
-import { FiX, FiExternalLink, FiMapPin, FiCalendar } from "react-icons/fi";
+import { FiX, FiExternalLink, FiMapPin, FiCalendar, FiAlertTriangle } from "react-icons/fi";
 import type { Incident } from "@/types";
+import { extractLaw } from "@/lib/incidents";
 
 type Props = {
   incident: Incident;
   onClose: () => void;
 };
 
+function formatDateJa(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}年${m}月${day}日`;
+}
+
 export default function IncidentModal({ incident, onClose }: Props) {
+  const law = extractLaw(incident.violation_type) || "違反事案";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          aria-label="閉じる"
-          className="absolute top-3 right-3 rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
-          onClick={onClose}
-        >
-          <FiX size={20} />
-        </button>
-
-        <div className="mb-4">
-          <span className="inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
-            {incident.category}
+        <div className="flex items-start gap-3 border-b border-yellow-100 bg-gradient-to-br from-yellow-50 to-amber-50 px-6 py-5">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-400/20 text-yellow-700">
+            <FiAlertTriangle size={18} />
           </span>
-          <h2 className="mt-2 text-xl font-bold text-gray-900">
-            {incident.company_name}
-          </h2>
-          <p className="text-xs text-gray-500">法人番号: {incident.corporate_id}</p>
-        </div>
-
-        <div className="mb-4 space-y-2 text-sm text-gray-700">
-          <div className="flex items-start gap-2">
-            <FiMapPin className="mt-0.5 shrink-0 text-gray-400" />
-            <span>{incident.address_raw}</span>
-          </div>
-          <div className="flex items-start gap-2">
-            <FiCalendar className="mt-0.5 shrink-0 text-gray-400" />
-            <span>
-              公表日: {incident.published_at.toLocaleDateString("ja-JP")}
+          <div className="flex-1 min-w-0">
+            <span className="inline-block rounded-full bg-yellow-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-yellow-900">
+              {law}
             </span>
+            <h2 className="mt-1.5 text-lg font-bold leading-snug text-gray-900 break-words">
+              {incident.company_name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="閉じる"
+            className="rounded-full p-1.5 text-gray-500 transition hover:bg-white/60 hover:text-gray-800"
+            onClick={onClose}
+          >
+            <FiX size={18} />
+          </button>
+        </div>
+
+        <div className="max-h-[65vh] space-y-4 overflow-y-auto px-6 py-5">
+          <div className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
+            <span className="flex items-center gap-1.5 text-gray-500">
+              <FiMapPin className="shrink-0" size={14} /> 所在地
+            </span>
+            <span className="text-gray-900">{incident.address_raw || "—"}</span>
+
+            <span className="flex items-center gap-1.5 text-gray-500">
+              <FiCalendar className="shrink-0" size={14} /> 公表日
+            </span>
+            <span className="text-gray-900">{formatDateJa(incident.published_at)}</span>
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              違反法条
+            </p>
+            <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm leading-relaxed text-gray-900">
+              {incident.violation_type || "—"}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              事案概要
+            </p>
+            <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-wrap">
+              {incident.description || "—"}
+            </p>
           </div>
         </div>
 
-        <div className="mb-4 rounded-lg bg-gray-50 p-3">
-          <p className="mb-1 text-xs font-semibold text-gray-500">違反種別</p>
-          <p className="text-sm text-gray-900">{incident.violation_type}</p>
+        <div className="border-t border-gray-100 bg-gray-50 px-6 py-3">
+          {incident.source_url ? (
+            <a
+              href={incident.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-yellow-800 hover:text-yellow-900 hover:underline"
+            >
+              厚生労働省の公表資料を見る
+              <FiExternalLink size={14} />
+            </a>
+          ) : (
+            <span className="text-xs text-gray-400">情報元URLはありません</span>
+          )}
         </div>
-
-        <p className="mb-4 text-sm leading-relaxed text-gray-700">
-          {incident.description}
-        </p>
-
-        <a
-          href={incident.source_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
-        >
-          一次情報を確認する
-          <FiExternalLink size={14} />
-        </a>
       </div>
     </div>
   );
