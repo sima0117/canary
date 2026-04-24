@@ -1,0 +1,138 @@
+import type { Incident } from "@/types";
+
+export const mockIncidents: Incident[] = [
+  {
+    id: "t-1",
+    company_name: "株式会社サンプル商事",
+    corporate_id: "1234567890123",
+    address_raw: "東京都千代田区丸の内1-1-1",
+    location: { lat: 35.6812, lng: 139.7671 },
+    category: "労働問題",
+    violation_type: "賃金不払い",
+    description: "最低賃金法違反および割増賃金の不払いに関する是正勧告（モックデータ）。",
+    published_at: new Date("2025-11-10"),
+    source_url: "https://www.mhlw.go.jp/",
+  },
+  {
+    id: "t-2",
+    company_name: "有限会社テストワークス",
+    corporate_id: "9876543210987",
+    address_raw: "東京都新宿区西新宿2-8-1",
+    location: { lat: 35.6896, lng: 139.6917 },
+    category: "労働問題",
+    violation_type: "安全措置義務違反",
+    description: "高所作業における安全帯未着用の指導事案（モックデータ）。",
+    published_at: new Date("2025-12-02"),
+    source_url: "https://www.mhlw.go.jp/",
+  },
+  {
+    id: "t-3",
+    company_name: "渋谷フードサービス株式会社",
+    corporate_id: "1111111111111",
+    address_raw: "東京都渋谷区道玄坂1-10-2",
+    location: { lat: 35.658, lng: 139.701 },
+    category: "食品衛生",
+    violation_type: "食品衛生法違反",
+    description: "製造施設における衛生管理不備による営業停止処分（モックデータ）。",
+    published_at: new Date("2026-01-15"),
+    source_url: "https://www.mhlw.go.jp/",
+  },
+  {
+    id: "t-4",
+    company_name: "池袋建設株式会社",
+    corporate_id: "2222222222222",
+    address_raw: "東京都豊島区南池袋1-28-1",
+    location: { lat: 35.729, lng: 139.71 },
+    category: "建設業法違反",
+    violation_type: "無許可営業",
+    description: "建設業の許可を受けずに営業した事案（モックデータ）。",
+    published_at: new Date("2025-10-20"),
+    source_url: "https://www.mlit.go.jp/",
+  },
+  {
+    id: "t-5",
+    company_name: "品川リテール株式会社",
+    corporate_id: "3333333333333",
+    address_raw: "東京都品川区北品川5-5-15",
+    location: { lat: 35.63, lng: 139.74 },
+    category: "消費者トラブル",
+    violation_type: "特定商取引法違反",
+    description: "訪問販売における不実告知による業務停止命令（モックデータ）。",
+    published_at: new Date("2026-02-05"),
+    source_url: "https://www.caa.go.jp/",
+  },
+  {
+    id: "t-6",
+    company_name: "世田谷エコロジー株式会社",
+    corporate_id: "4444444444444",
+    address_raw: "東京都世田谷区三軒茶屋2-11-22",
+    location: { lat: 35.643, lng: 139.672 },
+    category: "環境規制違反",
+    violation_type: "廃棄物処理法違反",
+    description: "産業廃棄物の不適正処理に関する改善命令（モックデータ）。",
+    published_at: new Date("2025-09-30"),
+    source_url: "https://www.env.go.jp/",
+  },
+  {
+    id: "o-1",
+    company_name: "大阪トレード株式会社",
+    corporate_id: "5555555555555",
+    address_raw: "大阪府大阪市北区梅田3-1-3",
+    location: { lat: 34.7025, lng: 135.4959 },
+    category: "労働問題",
+    violation_type: "長時間労働",
+    description: "36協定の限度を超える時間外労働に関する是正勧告（モックデータ）。",
+    published_at: new Date("2025-11-25"),
+    source_url: "https://www.mhlw.go.jp/",
+  },
+  {
+    id: "o-2",
+    company_name: "なんば食品株式会社",
+    corporate_id: "6666666666666",
+    address_raw: "大阪府大阪市中央区難波5-1-60",
+    location: { lat: 34.6666, lng: 135.5006 },
+    category: "食品衛生",
+    violation_type: "異物混入",
+    description: "製造ラインにおける異物混入事案の公表（モックデータ）。",
+    published_at: new Date("2026-01-08"),
+    source_url: "https://www.mhlw.go.jp/",
+  },
+  {
+    id: "o-3",
+    company_name: "天王寺建築株式会社",
+    corporate_id: "7777777777777",
+    address_raw: "大阪府大阪市天王寺区茶臼山町1-108",
+    location: { lat: 34.648, lng: 135.513 },
+    category: "建設業法違反",
+    violation_type: "一括下請負違反",
+    description: "元請け工事を一括下請けに付した事案（モックデータ）。",
+    published_at: new Date("2025-12-18"),
+    source_url: "https://www.mlit.go.jp/",
+  },
+  {
+    id: "o-4",
+    company_name: "堺商事株式会社",
+    corporate_id: "8888888888888",
+    address_raw: "大阪府堺市堺区南瓦町3-1",
+    location: { lat: 34.573, lng: 135.483 },
+    category: "消費者トラブル",
+    violation_type: "景品表示法違反",
+    description: "優良誤認表示による措置命令（モックデータ）。",
+    published_at: new Date("2026-02-14"),
+    source_url: "https://www.caa.go.jp/",
+  },
+];
+
+export type IncidentFilter = { category: string; prefecture: string };
+
+export function filterIncidents(
+  filter: IncidentFilter,
+  data: Incident[] = mockIncidents,
+): Incident[] {
+  return data.filter((i) => {
+    if (filter.category && i.category !== filter.category) return false;
+    if (filter.prefecture && !i.address_raw.startsWith(filter.prefecture))
+      return false;
+    return true;
+  });
+}
