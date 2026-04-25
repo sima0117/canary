@@ -15,6 +15,20 @@ const containerStyle = { width: "100%", height: "100%" };
 const defaultCenter: LatLng = { lat: 35.4, lng: 137.5 };
 const JITTER_MAX = 0.0001; // ~11m, imperceptible at city zoom, enough at max zoom
 
+// Marker rendered size (CSS px). Source PNG is 2x for retina sharpness.
+const MARKER_W = 36;
+const MARKER_H = 45;
+
+// Cluster styles use plain numbers (no google.maps.Size needed) so they can
+// live at module scope. Brand-aligned yellow circle, dark numerals on top.
+const CLUSTER_STYLES = [
+  { url: "/canary-cluster.png", width: 44, height: 44, textColor: "#1f2937", textSize: 13 },
+  { url: "/canary-cluster.png", width: 52, height: 52, textColor: "#1f2937", textSize: 14 },
+  { url: "/canary-cluster.png", width: 60, height: 60, textColor: "#1f2937", textSize: 15 },
+  { url: "/canary-cluster.png", width: 70, height: 70, textColor: "#1f2937", textSize: 16 },
+  { url: "/canary-cluster.png", width: 80, height: 80, textColor: "#1f2937", textSize: 18 },
+];
+
 type Props = {
   incidents: Incident[];
 };
@@ -56,8 +70,26 @@ function buildMarkerPositions(incidents: Incident[]) {
 export default function Map({ incidents }: Props) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
   const [selected, setSelected] = useState<Incident | null>(null);
+  // google.maps.Size / Point can only be constructed once the JS API has loaded,
+  // so we hold the icon config in state and populate it from GoogleMap.onLoad.
+  const [markerIcon, setMarkerIcon] = useState<google.maps.Icon | undefined>(
+    undefined,
+  );
 
   const markers = useMemo(() => buildMarkerPositions(incidents), [incidents]);
+
+  const handleMapLoad = () => {
+    if (typeof window === "undefined" || !window.google?.maps) return;
+    const g = window.google.maps;
+    setMarkerIcon({
+      url: "/canary-marker.png",
+      scaledSize: new g.Size(MARKER_W, MARKER_H),
+      // Anchor at the bottom-center (the pointer tip) so the lat/lng is exact
+      anchor: new g.Point(MARKER_W / 2, MARKER_H),
+      // Click hotspot is the rounded badge area, not the shadow
+      origin: new g.Point(0, 0),
+    });
+  };
 
   if (!apiKey) {
     return (
@@ -85,14 +117,22 @@ export default function Map({ incidents }: Props) {
           center={defaultCenter}
           zoom={6}
           options={{ clickableIcons: false }}
+          onLoad={handleMapLoad}
         >
-          <MarkerClusterer>
+          <MarkerClusterer
+            options={{
+              styles: CLUSTER_STYLES,
+              gridSize: 50,
+              averageCenter: true,
+            }}
+          >
             {(clusterer) => (
               <>
                 {markers.map(({ incident, position }) => (
                   <Marker
                     key={incident.id}
                     position={position}
+                    icon={markerIcon}
                     clusterer={clusterer}
                     onClick={() => setSelected(incident)}
                   />

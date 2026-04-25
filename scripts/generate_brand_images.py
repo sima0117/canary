@@ -10,7 +10,7 @@ required, so it runs cleanly on a stock Windows Python install.
 from __future__ import annotations
 
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
@@ -112,6 +112,85 @@ def make_icon(size: int) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
+def make_marker(width: int = 80) -> Image.Image:
+    """Map pin: yellow circle with the canary glyph + downward pointer + soft shadow.
+
+    Output dimensions: width × round(width * 1.25). The pointer tip sits at the
+    bottom-center, which is what the caller anchors at the lat/lng on the map.
+    """
+    SS = 4  # supersampling
+    H = int(round(width * 1.25))
+    W = width
+    big_w, big_h = W * SS, H * SS
+
+    # Layer A: shadow ellipse beneath the pin tip
+    shadow = Image.new("RGBA", (big_w, big_h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sh_w = int(big_w * 0.45)
+    sh_h = int(big_w * 0.10)
+    sd.ellipse(
+        [(big_w - sh_w) // 2, big_h - sh_h - SS, (big_w + sh_w) // 2, big_h - SS],
+        fill=(0, 0, 0, 90),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=big_w * 0.025))
+
+    # Layer B: pin body (circle + downward triangle pointer)
+    pin = Image.new("RGBA", (big_w, big_h), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pin)
+
+    circle_d = int(big_w * 0.92)
+    cx = big_w // 2
+    cy = circle_d // 2 + int(big_w * 0.04)
+    cr = circle_d // 2
+
+    # Pointer (drawn first so circle covers its top)
+    tip_y = big_h - int(big_w * 0.18)  # leave room above shadow
+    base_half = int(cr * 0.55)
+    pd.polygon(
+        [(cx - base_half, cy + int(cr * 0.55)),
+         (cx + base_half, cy + int(cr * 0.55)),
+         (cx, tip_y)],
+        fill=YELLOW,
+    )
+
+    # Circle
+    pd.ellipse([cx - cr, cy - cr, cx + cr, cy + cr], fill=YELLOW)
+
+    # Inner highlight ring
+    inset = int(cr * 0.10)
+    pd.ellipse(
+        [cx - cr + inset, cy - cr + inset, cx + cr - inset, cy + cr - inset],
+        outline=(255, 230, 120, 90), width=max(2, big_w // 80),
+    )
+
+    # Canary
+    draw_canary(pin, cx, cy, cr * 1.05, body=WHITE, wing=WING_SHADOW, beak=AMBER)
+
+    # Compose
+    out_big = Image.alpha_composite(shadow, pin)
+    return out_big.resize((W, H), Image.LANCZOS)
+
+
+def make_cluster(size: int = 64) -> Image.Image:
+    """Plain branded circle for MarkerClusterer (no bird — number overlay sits cleanly)."""
+    SS = 4
+    big = size * SS
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # Outer translucent halo (visual breathing room)
+    d.ellipse([0, 0, big - 1, big - 1], fill=(*YELLOW, 110))
+    # Inner solid circle
+    inset = int(big * 0.18)
+    d.ellipse([inset, inset, big - inset, big - inset], fill=YELLOW)
+    # Inner highlight ring
+    rin = inset + max(1, big // 60)
+    d.ellipse(
+        [rin, rin, big - rin, big - rin],
+        outline=(255, 230, 120, 130), width=max(2, big // 100),
+    )
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def make_og() -> Image.Image:
     W, H = 1200, 630
     img = Image.new("RGB", (W, H), BG_TOP)
@@ -185,8 +264,17 @@ def main() -> None:
     og = make_og()
     og.save(PUBLIC / "og-image.png", "PNG", optimize=True)
 
+    # Map marker — generate at 2x (160 wide) so that scaledSize=40x50 stays crisp
+    marker = make_marker(width=160)
+    marker.save(PUBLIC / "canary-marker.png", "PNG", optimize=True)
+
+    # Cluster bubble — 2x (128) so a displayed 64px cluster stays crisp
+    cluster = make_cluster(size=128)
+    cluster.save(PUBLIC / "canary-cluster.png", "PNG", optimize=True)
+
     print("Generated:")
-    for name in ("og-image.png", "favicon.ico", "apple-touch-icon.png"):
+    for name in ("og-image.png", "favicon.ico", "apple-touch-icon.png",
+                 "canary-marker.png", "canary-cluster.png"):
         p = PUBLIC / name
         size_kb = p.stat().st_size / 1024
         print(f"  {p.name:<28}  {size_kb:7.1f} KB")
