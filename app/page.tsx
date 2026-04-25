@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import FilterPanel, { type Filter } from "@/components/FilterPanel";
-import { filterIncidents, listLaws } from "@/lib/incidents";
+import { filterIncidents, listLaws, recentIncidents } from "@/lib/incidents";
 import { getIncidents } from "@/lib/firestore";
 import type { Incident } from "@/types";
 
@@ -36,10 +36,13 @@ export default function Home() {
     };
   }, []);
 
-  const laws = useMemo(() => listLaws(incidents), [incidents]);
+  // Legal-risk safeguard: drop anything published more than 1 year ago before
+  // it reaches the map, the dropdowns, or the visible count.
+  const visibleIncidents = useMemo(() => recentIncidents(incidents), [incidents]);
+  const laws = useMemo(() => listLaws(visibleIncidents), [visibleIncidents]);
   const filtered = useMemo(
-    () => filterIncidents(filter, incidents),
-    [filter, incidents],
+    () => filterIncidents(filter, visibleIncidents),
+    [filter, visibleIncidents],
   );
 
   return (

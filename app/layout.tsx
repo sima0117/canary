@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({
       <body className="flex h-screen w-screen flex-col overflow-hidden bg-gray-50">
         <Header />
         <div className="relative flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );

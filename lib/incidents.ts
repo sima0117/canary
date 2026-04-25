@@ -32,3 +32,26 @@ export function filterIncidents(
     return true;
   });
 }
+
+/**
+ * Returns true when `published_at` is within one year of `now`.
+ * Used as a legal-risk safeguard: data older than one year is hidden site-wide.
+ */
+export function isWithinOneYear(published: Date, now: Date = new Date()): boolean {
+  if (!(published instanceof Date) || Number.isNaN(published.getTime())) return false;
+  const cutoff = new Date(now);
+  cutoff.setFullYear(cutoff.getFullYear() - 1);
+  return published.getTime() >= cutoff.getTime();
+}
+
+/**
+ * Drop incidents whose `published_at` is older than one year. Applied as a base
+ * layer before any user-controlled filtering so excluded rows do not contribute
+ * to dropdown options or the displayed count.
+ */
+export function recentIncidents(
+  incidents: Incident[],
+  now: Date = new Date(),
+): Incident[] {
+  return incidents.filter((i) => isWithinOneYear(i.published_at, now));
+}
