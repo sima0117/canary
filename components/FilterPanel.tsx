@@ -27,88 +27,113 @@ type Props = {
 };
 
 export default function FilterPanel({ filter, onChange, matchCount, laws }: Props) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   const reset = () => onChange({ law: "", prefecture: "" });
   const active = filter.law || filter.prefecture;
+  const activeCount = (filter.law ? 1 : 0) + (filter.prefecture ? 1 : 0);
 
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-20 left-4 z-40 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-gray-800 shadow-lg backdrop-blur transition hover:bg-white"
+        className="fixed top-18 left-4 z-40 mt-2 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-gray-800 shadow-lg backdrop-blur transition hover:bg-white md:top-20"
       >
         <FiFilter />
         絞り込み
+        {activeCount > 0 && (
+          <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-400 px-1.5 text-[11px] font-bold text-white">
+            {activeCount}
+          </span>
+        )}
       </button>
     );
   }
 
   return (
-    <div className="fixed top-20 left-4 z-40 w-72 rounded-2xl border border-white/60 bg-white/75 p-4 shadow-xl backdrop-blur-md">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-gray-800">
-          <FiFilter />
-          <span className="text-sm font-semibold">絞り込み</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label="閉じる"
-          className="rounded-full p-1 text-gray-500 hover:bg-gray-100"
-        >
-          <FiX />
-        </button>
-      </div>
+    <>
+      {/* mobile-only backdrop, tap to close */}
+      <button
+        type="button"
+        aria-label="絞り込みを閉じる"
+        onClick={() => setOpen(false)}
+        className="fixed inset-0 z-30 bg-black/30 md:hidden"
+      />
 
-      <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-medium text-gray-600">
-          違反した法律
-        </span>
-        <select
-          value={filter.law}
-          onChange={(e) => onChange({ ...filter, law: e.target.value })}
-          disabled={laws.length === 0}
-          className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <option value="">すべて</option>
-          {laws.map((law) => (
-            <option key={law} value={law}>{law}</option>
-          ))}
-        </select>
-      </label>
+      <div
+        className="
+          fixed z-40 border border-white/60 bg-white/85 shadow-xl backdrop-blur-md
+          inset-x-0 bottom-0 max-h-[75vh] rounded-t-2xl px-5 pb-[max(env(safe-area-inset-bottom,0px),1rem)] pt-3
+          md:inset-auto md:top-20 md:left-4 md:bottom-auto md:w-72 md:rounded-2xl md:p-4
+        "
+      >
+        {/* mobile-only drag handle */}
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-gray-300 md:hidden" />
 
-      <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-medium text-gray-600">
-          都道府県
-        </span>
-        <select
-          value={filter.prefecture}
-          onChange={(e) => onChange({ ...filter, prefecture: e.target.value })}
-          className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400"
-        >
-          <option value="">すべて</option>
-          {PREFECTURES.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </select>
-      </label>
-
-      <div className="flex items-center justify-between border-t border-gray-200 pt-3">
-        <span className="text-xs text-gray-600">
-          表示中: <span className="font-semibold text-gray-900">{matchCount}</span> 件
-        </span>
-        {active && (
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-gray-800">
+            <FiFilter />
+            <span className="text-sm font-semibold">絞り込み</span>
+          </div>
           <button
             type="button"
-            onClick={reset}
-            className="text-xs font-medium text-yellow-700 hover:text-yellow-900 hover:underline"
+            onClick={() => setOpen(false)}
+            aria-label="閉じる"
+            className="-mr-1 rounded-full p-2 text-gray-500 hover:bg-gray-100 md:p-1"
           >
-            リセット
+            <FiX />
           </button>
-        )}
+        </div>
+
+        <label className="mb-3 block">
+          <span className="mb-1 block text-xs font-medium text-gray-600">
+            違反した法律
+          </span>
+          <select
+            value={filter.law}
+            onChange={(e) => onChange({ ...filter, law: e.target.value })}
+            disabled={laws.length === 0}
+            className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2.5 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-50 md:py-2"
+          >
+            <option value="">すべて</option>
+            {laws.map((law) => (
+              <option key={law} value={law}>{law}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="mb-3 block">
+          <span className="mb-1 block text-xs font-medium text-gray-600">
+            都道府県
+          </span>
+          <select
+            value={filter.prefecture}
+            onChange={(e) => onChange({ ...filter, prefecture: e.target.value })}
+            className="w-full rounded-lg border border-gray-300 bg-white/80 px-3 py-2.5 text-sm text-gray-800 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-400 md:py-2"
+          >
+            <option value="">すべて</option>
+            {PREFECTURES.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex items-center justify-between border-t border-gray-200 pt-3">
+          <span className="text-xs text-gray-600">
+            表示中: <span className="font-semibold text-gray-900">{matchCount}</span> 件
+          </span>
+          {active && (
+            <button
+              type="button"
+              onClick={reset}
+              className="text-xs font-medium text-yellow-700 hover:text-yellow-900 hover:underline"
+            >
+              リセット
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -56,12 +56,20 @@ export default function Home() {
       />
 
       {loading && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
-          <div className="flex items-center gap-3 rounded-full bg-white px-5 py-3 shadow-lg">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-yellow-400 border-t-transparent" />
-            <span className="text-sm font-medium text-gray-800">
-              読み込み中...
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-white/40 backdrop-blur-sm"
+        >
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/90 px-6 py-5 shadow-xl ring-1 ring-black/5">
+            <span className="relative flex h-10 w-10 items-center justify-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-yellow-400/30" />
+              <span className="absolute inset-0 animate-spin rounded-full border-2 border-yellow-400 border-t-transparent" />
+              <span className="h-2 w-2 rounded-full bg-yellow-500" />
             </span>
+            <p className="text-sm font-medium text-gray-800">
+              事案データを読み込み中...
+            </p>
           </div>
         </div>
       )}
